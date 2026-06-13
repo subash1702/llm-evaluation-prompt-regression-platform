@@ -1,0 +1,9 @@
+{
+  "name": "support_assistant",
+  "description": "Answers support questions from supplied context only.",
+  "template": "Use only the supplied context. If the answer is absent, say so.\n\nContext:\n{context}\n\nQuestion: {question}\n\nAnswer:",
+  "model_name": "gpt-4.1-mini",
+  "temperature": 0.0,
+  "metadata": {"owner": "ml-platform", "purpose": "regression-demo"},
+  "activate": true
+}

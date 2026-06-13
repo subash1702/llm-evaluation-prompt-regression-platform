@@ -1,0 +1,16 @@
+LLM EVALUATION AND PROMPT REGRESSION PLATFORM
+Validation date: 2026-06-13
+
+PASSED
+- Python syntax compilation across app/, scripts/, airflow/, and tests/
+- JSON parsing for sample prompt and dataset
+- Docker Compose YAML parsing and expected-service checks
+- 9 deterministic unit tests covering metrics and regression detection
+
+NOT EXECUTED IN THIS SANDBOX
+- Full third-party dependency installation
+- Live PostgreSQL, Redis, MLflow, Airflow, LangSmith, Ragas, OpenAI, and Docker runtime integration
+- docker compose config (Docker CLI is unavailable here)
+
+The repository includes GitHub Actions that installs dependencies and runs compilation,
+linting, unit tests, and Docker Compose configuration validation in a clean environment.

@@ -1,0 +1,12 @@
+{
+  "name": "support_qa_v1",
+  "version": 1,
+  "description": "Demonstration dataset; expand to 200+ reviewed cases for production claims.",
+  "cases": [
+    {"external_id":"refund-window","question":"How long does a customer have to request a refund?","reference_answer":"Customers may request a refund within 30 calendar days of purchase.","contexts":["Customers may request a refund within 30 calendar days of purchase.","Refunds are issued to the original payment method."],"metadata":{"category":"refunds"}},
+    {"external_id":"refund-method","question":"Where is an approved refund sent?","reference_answer":"An approved refund is sent to the original payment method.","contexts":["Refunds are issued to the original payment method.","Bank processing may take five to ten business days."],"metadata":{"category":"refunds"}},
+    {"external_id":"shipping","question":"How long does standard shipping take?","reference_answer":"Standard shipping normally takes three to five business days.","contexts":["Standard shipping normally takes three to five business days.","Expedited shipping is available at checkout."],"metadata":{"category":"shipping"}},
+    {"external_id":"password","question":"How can a user reset a forgotten password?","reference_answer":"Select Forgot password and follow the emailed link.","contexts":["Select Forgot password on the sign-in page and follow the link sent by email.","Password reset links expire after 30 minutes."],"metadata":{"category":"account"}},
+    {"external_id":"hours","question":"When is live support available?","reference_answer":"Monday through Friday from 8:00 AM to 8:00 PM Eastern Time.","contexts":["Live support is available Monday through Friday from 8:00 AM to 8:00 PM Eastern Time.","The help center is always available."],"metadata":{"category":"support"}}
+  ]
+}

@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: prompt_eval, POSTGRES_PASSWORD: prompt_eval, POSTGRES_DB: prompt_eval}
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U prompt_eval"], interval: 5s, timeout: 5s, retries: 20}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 5s, retries: 20}
+    volumes: [redis_data:/data]
+    ports: ["6379:6379"]
+  mlflow:
+    build: .
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri postgresql+psycopg://prompt_eval:prompt_eval@postgres:5432/mlflow --artifacts-destination /mlartifacts --serve-artifacts
+    depends_on: {postgres: {condition: service_healthy}}
+    volumes: [mlflow_artifacts:/mlartifacts]
+    ports: ["5000:5000"]
+  api:
+    build: .
+    env_file: .env
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    depends_on: {postgres: {condition: service_healthy}, redis: {condition: service_healthy}, mlflow: {condition: service_started}}
+    ports: ["8000:8000"]
+  streamlit:
+    build: .
+    env_file: .env
+    environment: {API_BASE_URL: "http://api:8000"}
+    command: streamlit run app/dashboard.py --server.address=0.0.0.0 --server.port=8501
+    depends_on: [api]
+    ports: ["8501:8501"]
+  airflow-init:
+    image: apache/airflow:2.10.5-python3.11
+    user: "0:0"
+    environment: &airflow-env
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://prompt_eval:prompt_eval@postgres:5432/airflow
+      AIRFLOW__WEBSERVER__SECRET_KEY: local-secret
+      AIRFLOW_API_BASE_URL: http://api:8000
+      AIRFLOW_PROMPT_NAMES: ${AIRFLOW_PROMPT_NAMES:-support_assistant}
+      AIRFLOW_DATASET_NAME: ${AIRFLOW_DATASET_NAME:-support_qa_v1}
+      _PIP_ADDITIONAL_REQUIREMENTS: httpx==0.28.1
+    entrypoint: /bin/bash
+    command: -c "airflow db migrate && airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com || true"
+    depends_on: {postgres: {condition: service_healthy}}
+  airflow-webserver:
+    image: apache/airflow:2.10.5-python3.11
+    environment: *airflow-env
+    command: webserver
+    volumes: [./airflow/dags:/opt/airflow/dags]
+    depends_on: {airflow-init: {condition: service_completed_successfully}}
+    ports: ["8080:8080"]
+  airflow-scheduler:
+    image: apache/airflow:2.10.5-python3.11
+    environment: *airflow-env
+    command: scheduler
+    volumes: [./airflow/dags:/opt/airflow/dags]
+    depends_on: {airflow-init: {condition: service_completed_successfully}}
+volumes: {postgres_data: {}, redis_data: {}, mlflow_artifacts: {}}
